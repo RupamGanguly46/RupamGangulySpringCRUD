@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Student Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+    .material-symbols-outlined {
+        font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    #toast-container { position: fixed; top: 1.5rem; right: 1.5rem; z-index: 100; display: flex; flex-direction: column; gap: 0.5rem; }
+    .toast { padding: 1rem 1.5rem; border-radius: 0.5rem; font-weight: 500; animation: slideIn 0.3s ease-out; box-shadow: 0 4px 12px rgba(0,0,0,0.5); display: flex; items-center; gap: 0.5rem; }
+    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    .toast-success { background: #064e3b; color: #a7f3d0; border: 1px solid #059669; }
+    .toast-error { background: #7f1d1d; color: #fecaca; border: 1px solid #dc2626; }
+</style>
+<script id="tailwind-config">
+    tailwind.config = {
+        darkMode: "class",
+        theme: {
+            extend: {
+                "colors": {
+                    "tertiary-fixed-dim": "#c4c7c9", "surface-tint": "#c0c1ff", "surface-container-high": "#2a2a2a",
+                    "secondary-fixed-dim": "#89ceff", "secondary-fixed": "#c9e6ff", "inverse-primary": "#494bd6",
+                    "on-error": "#690005", "error": "#ffb4ab", "on-secondary-fixed-variant": "#004c6e",
+                    "on-tertiary-container": "#272a2c", "on-error-container": "#ffdad6", "on-surface-variant": "#c7c4d7",
+                    "surface-container": "#1f1f1f", "outline-variant": "#464554", "secondary-container": "#00a2e6",
+                    "on-surface": "#e2e2e2", "on-tertiary": "#2d3133", "surface": "#131313",
+                    "primary-container": "#8083ff", "surface-container-highest": "#353535", "outline": "#908fa0",
+                    "inverse-surface": "#e2e2e2", "primary": "#c0c1ff", "error-container": "#93000a",
+                    "tertiary": "#c4c7c9", "on-background": "#e2e2e2", "surface-container-low": "#1b1b1b",
+                    "on-primary-fixed": "#07006c", "surface-variant": "#353535", "on-secondary": "#00344d",
+                    "on-primary-container": "#0d0096", "primary-fixed": "#e1e0ff", "on-secondary-fixed": "#001e2f",
+                    "tertiary-fixed": "#e0e3e5", "on-secondary-container": "#00344e", "surface-bright": "#393939",
+                    "background": "#131313", "tertiary-container": "#8e9193", "on-tertiary-fixed": "#191c1e",
+                    "inverse-on-surface": "#303030", "primary-fixed-dim": "#c0c1ff", "surface-container-lowest": "#0e0e0e",
+                    "on-tertiary-fixed-variant": "#444749", "secondary": "#89ceff", "surface-dim": "#131313",
+                    "on-primary": "#1000a9", "on-primary-fixed-variant": "#2f2ebe"
+                },
+                "fontFamily": {
+                    "body-lg": ["Inter"], "label-xs": ["Inter"], "headline-lg": ["Inter"], "display-xl": ["Inter"],
+                    "headline-md": ["Inter"], "body-md": ["Inter"], "label-sm": ["Inter"]
+                }
+            }
+        }
+    }
+</script>
+</head>
+<body class="bg-background text-on-background font-body-md min-h-screen flex overflow-x-hidden">
+
+<div id="toast-container"></div>
+
+
+<div id="studentModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-[20px] items-center justify-center p-4 hidden">
+    <div class="w-full max-w-md bg-[#0F172A]/80 border border-white/10 rounded-xl shadow-[0_20px_60px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.1)] overflow-hidden relative flex flex-col">
+        <div class="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-primary/50 to-transparent"></div>
+        <div class="px-6 py-5 border-b border-white/5 flex justify-between items-center">
+            <div>
+                <h2 id="modalTitle" class="font-headline-md text-2xl font-bold text-on-surface">Add Student</h2>
+                <p id="modalSubtitle" class="text-on-surface-variant text-sm font-normal mt-1">Register a new student record.</p>
+            </div>
+            <button onclick="closeModal()" class="text-outline hover:text-on-surface transition-colors duration-300 flex items-center justify-center">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <form id="studentForm" onsubmit="saveStudent(event)">
+            <input type="hidden" id="studentId" />
+            <div class="px-6 py-6 flex flex-col gap-6">
+                <div class="flex flex-col gap-2">
+                    <label class="font-label-sm text-sm text-on-surface-variant" for="name">Full Name</label>
+                    <div class="relative group">
+                        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-primary transition-colors">person</span>
+                        <input id="name" required class="w-full bg-surface-container-low border border-outline-variant rounded-lg py-2.5 pl-10 pr-4 text-on-surface text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/50 transition-all shadow-inner" placeholder="John Doe" type="text"/>
+                    </div>
+                </div>
+                <div class="flex flex-col gap-2">
+                    <label class="font-label-sm text-sm text-on-surface-variant" for="email">Email Address</label>
+                    <div class="relative group">
+                        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-primary transition-colors">mail</span>
+                        <input id="email" required class="w-full bg-surface-container-low border border-outline-variant rounded-lg py-2.5 pl-10 pr-4 text-on-surface text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/50 transition-all shadow-inner" placeholder="john@example.com" type="email"/>
+                    </div>
+                </div>
+                <div class="flex flex-col gap-2">
+                    <label class="font-label-sm text-sm text-on-surface-variant" for="course">Course Name</label>
+                    <div class="relative group">
+                        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-primary transition-colors">school</span>
+                        <input id="course" required class="w-full bg-surface-container-low border border-outline-variant rounded-lg py-2.5 pl-10 pr-4 text-on-surface text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/50 transition-all shadow-inner" placeholder="Computer Science 101" type="text"/>
+                    </div>
+                </div>
+            </div>
+            <div class="px-6 py-5 bg-surface-container-low/50 border-t border-white/5 flex justify-end gap-3 items-center">
+                <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg text-sm text-on-surface-variant border border-outline-variant/30 hover:bg-white/5 hover:text-on-surface transition-all duration-300">
+                    Cancel
+                </button>
+                <button type="submit" id="submitBtn" class="px-6 py-2 rounded-lg text-sm font-medium text-on-primary bg-primary border border-primary-fixed-dim/50 shadow-[0_0_15px_rgba(192,193,255,0.3)] hover:shadow-[0_0_25px_rgba(192,193,255,0.5)] hover:bg-primary-fixed transition-all duration-300">
+                    Save Student
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<div class="flex-1 flex flex-col min-h-screen w-full bg-[#0a0a0a]">
+
+
+    
+    <main class="flex-1 flex flex-col">
+
+
+        <div class="p-8 overflow-y-auto max-w-7xl mx-auto w-full">
+            
+            <div class="flex justify-between items-end mb-8">
+                <div>
+                    <h2 class="text-3xl font-bold text-white mb-1">Students Dashboard</h2>
+                    <p class="text-slate-400 text-sm">Welcome to our Spring Boot powered student management application</p>
+                    <p class="text-slate-500 text-[10px] uppercase tracking-widest mt-1 opacity-70">Powered By PostgreSQL</p>
+                </div>
+                <button onclick="openModal('add')" class="bg-gradient-to-b from-indigo-500 to-indigo-600 hover:from-indigo-400 hover:to-indigo-500 text-white rounded-lg py-2.5 px-5 text-sm flex items-center gap-2 transition-all duration-300 shadow-[0_2px_15px_rgba(99,102,241,0.3)] shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
+                    <span class="material-symbols-outlined text-[18px]">add</span> Add Student
+                </button>
+            </div>
+
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+                
+                <div class="bg-[#0F172A]/50 backdrop-blur-xl border border-white/10 rounded-xl p-6 relative overflow-hidden group hover:border-indigo-500/30 transition-all duration-500 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-indigo-500/10 rounded-full blur-3xl -mr-10 -mt-10 transition-all duration-500 group-hover:bg-indigo-500/20"></div>
+                    <div class="flex justify-between items-start mb-4 relative z-10">
+                        <div>
+                            <p class="text-slate-400 text-xs uppercase tracking-wider mb-1">Total Students</p>
+                            <h3 id="statTotalStudents" class="text-4xl font-bold text-white">0</h3>
+                        </div>
+                        <div class="w-10 h-10 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
+                            <span class="material-symbols-outlined">group</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-[#0F172A]/50 backdrop-blur-xl border border-white/10 rounded-xl p-6 relative overflow-hidden group hover:border-purple-500/30 transition-all duration-500 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-purple-500/10 rounded-full blur-3xl -mr-10 -mt-10 transition-all duration-500 group-hover:bg-purple-500/20"></div>
+                    <div class="flex justify-between items-start mb-4 relative z-10">
+                        <div>
+                            <p class="text-slate-400 text-xs uppercase tracking-wider mb-1">Active Courses</p>
+                            <h3 id="statActiveCourses" class="text-4xl font-bold text-white">0</h3>
+                        </div>
+                        <div class="w-10 h-10 rounded-lg bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400">
+                            <span class="material-symbols-outlined">school</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            
+            <div class="bg-[#0F172A]/40 backdrop-blur-md border border-white/10 rounded-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] overflow-hidden">
+                
+                <div class="p-5 border-b border-white/5 flex flex-col sm:flex-row justify-between items-center gap-4 bg-white/[0.02]">
+                    <h3 class="text-xl font-semibold text-white">Records</h3>
+                    <div class="flex items-center gap-3 w-full sm:w-auto">
+                        <div class="relative w-full sm:w-64">
+                            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]">search</span>
+                            <input id="searchInput" oninput="filterTable()" class="w-full bg-black/40 border border-white/10 rounded-lg py-2 pl-9 pr-4 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all duration-300" placeholder="Search students..." type="text"/>
+                        </div>
+                        <div class="relative">
+                            <select id="courseFilter" onchange="filterTable()" class="appearance-none bg-black/40 border border-white/10 rounded-lg py-2 pl-4 pr-10 text-sm text-slate-300 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all duration-300 cursor-pointer">
+                                <option value="">All Courses</option>
+                            </select>
+                            <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-[18px]">expand_more</span>
+                        </div>
+                    </div>
+                </div>
+
+                
+                <div class="overflow-x-auto min-h-[300px]">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-white/[0.01] border-b border-white/5 text-slate-400 text-xs uppercase tracking-wider">
+                                <th class="py-4 px-6 font-medium">ID</th>
+                                <th class="py-4 px-6 font-medium">Name</th>
+                                <th class="py-4 px-6 font-medium">Email</th>
+                                <th class="py-4 px-6 font-medium">Course</th>
+                                <th class="py-4 px-6 font-medium text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentTable" class="divide-y divide-white/5 text-sm">
+                            
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    const API = '/students';
+    let allStudents = [];
+
+    document.addEventListener("DOMContentLoaded", fetchStudents);
+
+    async function fetchStudents() {
+        try {
+            const res = await fetch(API);
+            if (!res.ok) throw new Error("Failed to fetch students");
+            allStudents = await res.json();
+            
+            updateStats();
+            updateCourseFilter();
+            renderTable(allStudents);
+        } catch (error) {
+            showToast("Failed to load students.", "error");
+        }
+    }
+
+    function updateStats() {
+        document.getElementById('statTotalStudents').textContent = allStudents.length;
+        const uniqueCourses = new Set(allStudents.map(s => s.course));
+        document.getElementById('statActiveCourses').textContent = uniqueCourses.size;
+    }
+
+    function updateCourseFilter() {
+        const filter = document.getElementById('courseFilter');
+        const currentVal = filter.value;
+        const uniqueCourses = [...new Set(allStudents.map(s => s.course))].sort();
+        
+        filter.innerHTML = '<option value="">All Courses</option>' + 
+            uniqueCourses.map(c => `<option value="${c}">${c}</option>`).join('');
+            
+        if (uniqueCourses.includes(currentVal)) {
+            filter.value = currentVal;
+        }
+    }
+
+    function filterTable() {
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        const course = document.getElementById('courseFilter').value;
+        
+        const filtered = allStudents.filter(s => {
+            const matchesQuery = s.name.toLowerCase().includes(query) || s.email.toLowerCase().includes(query);
+            const matchesCourse = course ? s.course === course : true;
+            return matchesQuery && matchesCourse;
+        });
+        
+        renderTable(filtered);
+    }
+
+    function renderTable(data) {
+        const tbody = document.getElementById('studentTable');
+        if (data.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-500">No students found.</td></tr>`;
+            return;
+        }
+
+        const colors = [
+            "text-indigo-400 bg-indigo-500/10 border-indigo-500/20",
+            "text-purple-400 bg-purple-500/10 border-purple-500/20",
+            "text-blue-400 bg-blue-500/10 border-blue-500/20",
+            "text-emerald-400 bg-emerald-500/10 border-emerald-500/20"
+        ];
+
+        tbody.innerHTML = data.map((s, index) => {
+            const colorClass = colors[index % colors.length];
+            return `
+            <tr class="hover:bg-white/[0.02] transition-colors duration-200 group">
+                <td class="py-4 px-6 text-slate-400 font-mono text-xs">#STU-${s.id}</td>
+                <td class="py-4 px-6">
+                    <span class="text-slate-200 font-medium group-hover:text-white transition-colors">${s.name}</span>
+                </td>
+                <td class="py-4 px-6 text-slate-400">${s.email}</td>
+                <td class="py-4 px-6">
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border ${colorClass}">
+                        ${s.course}
+                    </span>
+                </td>
+                <td class="py-4 px-6 text-right flex justify-end gap-2">
+                    <button onclick='openModal("edit", ${JSON.stringify(s)})' class="text-slate-400 hover:text-indigo-400 transition-colors p-1 rounded hover:bg-indigo-500/10" title="Edit">
+                        <span class="material-symbols-outlined text-[20px]">edit</span>
+                    </button>
+                    <button onclick="deleteStudent(${s.id})" class="text-slate-400 hover:text-red-400 transition-colors p-1 rounded hover:bg-red-500/10" title="Delete">
+                        <span class="material-symbols-outlined text-[20px]">delete</span>
+                    </button>
+                </td>
+            </tr>`;
+        }).join('');
+    }
+
+    const modal = document.getElementById('studentModal');
+    
+    function openModal(mode, student = null) {
+        document.getElementById('studentForm').reset();
+        
+        if (mode === 'edit' && student) {
+            document.getElementById('modalTitle').textContent = 'Update Student';
+            document.getElementById('modalSubtitle').textContent = 'Modify enrollment details for this record.';
+            document.getElementById('submitBtn').innerHTML = 'Update Student';
+            document.getElementById('studentId').value = student.id;
+            document.getElementById('name').value = student.name;
+            document.getElementById('email').value = student.email;
+            document.getElementById('course').value = student.course;
+        } else {
+            document.getElementById('modalTitle').textContent = 'Add Student';
+            document.getElementById('modalSubtitle').textContent = 'Register a new student record.';
+            document.getElementById('submitBtn').innerHTML = 'Save Student';
+            document.getElementById('studentId').value = '';
+        }
+        
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function closeModal() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+
+    async function saveStudent(e) {
+        e.preventDefault();
+        const id = document.getElementById('studentId').value;
+        const student = {
+            name: document.getElementById('name').value.trim(),
+            email: document.getElementById('email').value.trim(),
+            course: document.getElementById('course').value.trim()
+        };
+
+        const method = id ? 'PUT' : 'POST';
+        const url = id ? `${API}/${id}` : API;
+
+        try {
+            const res = await fetch(url, {
+                method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(student)
+            });
+
+            if (res.ok) {
+                showToast(id ? 'Student updated successfully.' : 'Student registered successfully.', 'success');
+                closeModal();
+                fetchStudents();
+            } else {
+                showToast('Failed to save student.', 'error');
+            }
+        } catch (error) {
+            showToast('Network error occurred.', 'error');
+        }
+    }
+
+    async function deleteStudent(id) {
+        if (!confirm("Are you sure you want to delete this student record?")) return;
+        try {
+            const res = await fetch(`${API}/${id}`, { method: 'DELETE' });
+            if (res.ok) {
+                showToast('Student deleted successfully.', 'success');
+                fetchStudents();
+            } else {
+                showToast('Failed to delete student.', 'error');
+            }
+        } catch (error) {
+            showToast('Network error occurred.', 'error');
+        }
+    }
+
+    function showToast(message, type) {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = `toast toast-${type}`;
+        
+        const icon = type === 'success' ? 'check_circle' : 'error';
+        toast.innerHTML = `<span class="material-symbols-outlined">${icon}</span> <span>${message}</span>`;
+        
+        container.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+    }
+</script>
+</body>
+</html>

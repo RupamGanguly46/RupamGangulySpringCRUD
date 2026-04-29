@@ -1,0 +1,43 @@
+# Build artifacts
+target/
+*.class
+*.jar
+*.war
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+*.swp
+*.swo
+.claude/
+
+# Maven
+.mvn/
+mvnw
+mvnw.cmd
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Spring Boot defaults
+HELP.md
+.gitattributes
+
+# Node / React frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.eslintcache
+frontend/.gitignore
+frontend/README.md
+frontend/eslint.config.js
+frontend/public/
+frontend/src/App.css
+frontend/src/assets/
+
+# Logs
+*.log
